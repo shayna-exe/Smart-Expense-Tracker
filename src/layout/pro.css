@@ -1,0 +1,26 @@
+/* Extra styles for the professional pages. They reuse the colours and shapes of student.css. */
+.pro-note {
+  font-size: 13px;
+  color: #777;
+  margin-top: 6px;
+}
+
+.pro-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pro-badge.ok { background: #dff5e3; color: #1e7a34; }
+.pro-badge.wait { background: #fff0cf; color: #8a6100; }
+.pro-badge.late { background: #ffe0e0; color: #b42323; }
+
+.allowance-box + .cards,
+.cards + .recent-container { margin-top: 20px; }
+
+body.dark .pro-note { color: #b9aeb9; }
+body.dark .pro-badge.ok { background: #1f3a27; color: #8fe0a2; }
+body.dark .pro-badge.wait { background: #3d3217; color: #f0cd78; }
+body.dark .pro-badge.late { background: #432020; color: #ff9b9b; }

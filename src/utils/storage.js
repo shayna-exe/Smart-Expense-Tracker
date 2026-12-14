@@ -48,3 +48,30 @@ export const saveSubscriptions = (list) =>
   localStorage.setItem("subscriptions", JSON.stringify(list));
 
 export const loadAllowance = () => Number(localStorage.getItem("allowance")) || 0;
+
+// ---- Extra helpers for the professional tools ----
+
+export const loadList = (key) => {
+  const raw = readJSON(key);
+  return Array.isArray(raw) ? raw : [];
+};
+
+export const saveList = (key, list) => localStorage.setItem(key, JSON.stringify(list));
+
+export const loadObject = (key, fallback) => {
+  const raw = readJSON(key);
+  return raw && typeof raw === "object" && !Array.isArray(raw) ? { ...fallback, ...raw } : fallback;
+};
+
+export const money = (n) =>
+  "₹ " + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+
+// Local date as YYYY-MM-DD, so plain text comparison orders dates correctly.
+export const todayISO = () => new Date().toLocaleDateString("en-CA");
+
+// Indian financial year starts on 1 April.
+export const fyStartISO = () => {
+  const now = new Date();
+  const year = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+  return `${year}-04-01`;
+};
