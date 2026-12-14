@@ -20,18 +20,22 @@ The application uses interactive charts to present financial data in a visual fo
 
 The project focuses on responsive web design, reusable React components, client-side state management, and interactive data visualization.
 
-![Professional dashboard](docs/screenshots/professional-dashboard.png)
+![Professional overview](docs/screenshots/professional-overview.png)
 
 ## Student and Professional dashboards
 
-The welcome page asks for a name and a role. Both roles use the same layout (Dashboard, All Expenses, Subscriptions, Analytics, Settings) and each has its own defaults:
+The welcome page asks for a name and a role. Both dashboards look the same. The student dashboard keeps things simple (expenses, subscriptions, analytics, settings). The professional dashboard adds tools for people who earn a salary or run their own work:
 
-| | Student | Working Professional |
-|---|---|---|
-| Money you set | Monthly allowance | Monthly budget |
-| Starting categories | Food, Shopping, Transport, Subscriptions, Entertainment, Academics, Essentials | Food, Rent, Bills, Transport, Shopping, Entertainment, Subscriptions, Health, Travel, Investments, Essentials |
+| Professional tool | What it does |
+|---|---|
+| Overview | This month's income, spending and savings rate, money waiting to be paid, tax to set aside, emergency fund cover, and the next payments due |
+| Income | Fixed monthly salary plus extra income (freelance, client payments, bonus, interest) |
+| Invoices and Claims | Track client invoices and reimbursement claims, see what is overdue, and mark them paid. A paid invoice is added to Income |
+| Tax | Estimates yearly income tax under the new and old Indian regimes, applies deductions (80C, 80D, NPS, others) and shows which regime costs less and what to set aside each month |
+| Goals | Savings, investment and emergency fund goals with progress, a monthly amount needed by the target date, and a suggested six month emergency fund |
+| Expenses, All Expenses, Subscriptions, Analytics, Settings | The usual expense tools, with categories like Rent, Bills, Health, Travel and Investments, and a monthly budget |
 
-You can add your own categories in Settings for either role.
+![Professional tax estimate](docs/screenshots/professional-tax.png)
 
 ## Features
 
@@ -200,11 +204,12 @@ The project does not require a centralized database for its local storage functi
 npm test
 ```
 
-The tests cover the code that saves and loads data (dates, subscriptions, allowance, role defaults). GitHub Actions runs the tests and the production build on every push.
+The tests cover the code that saves and loads data (dates, subscriptions, allowance, role defaults) and the tax calculation. GitHub Actions runs the tests and the production build on every push.
 
 ## Known limits
 
 - Students and professionals share one browser's saved data, so switching role in the same browser shows the same expenses.
+- The tax estimate is for planning, not tax advice. It uses the individual slabs for people under 60 with 4% cess, and leaves out surcharge, capital gains and special business rules. Check current rules on incometax.gov.in.
 - Data stays in one browser. Nothing is synced across devices.
 
 ## Deployment
