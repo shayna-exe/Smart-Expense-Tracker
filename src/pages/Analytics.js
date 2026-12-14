@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from "react";
 import ExpenseCharts from "../components/ExpenseCharts";
+import { getRole } from "../utils/storage";
 
-function Analytics({ expenses = [], allowance = 0 }) {
+function Analytics({ role = "student", expenses = [], allowance = 0 }) {
+  const roleInfo = getRole(role);
 
   const [filter, setFilter] = useState("all");
 
@@ -25,7 +27,7 @@ function Analytics({ expenses = [], allowance = 0 }) {
     if (filter === "month") {
       return expenses.filter(e => {
         const d = new Date(e.date);
-        return d.getMonth() === now.getMonth();
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
       });
     }
 
@@ -36,8 +38,16 @@ function Analytics({ expenses = [], allowance = 0 }) {
     return filteredExpenses.reduce((sum, e) => sum + Number(e.amount), 0);
   }, [filteredExpenses]);
 
-  const days = new Date().getDate();
-  const dailyAverage = totalSpent / days || 0;
+  // Divide by the length of the period being shown, not always the day of the month.
+  const periodDays = useMemo(() => {
+    if (filter === "7days") return 7;
+    if (filter === "30days") return 30;
+    if (filter === "month") return new Date().getDate();
+    if (filteredExpenses.length === 0) return 1;
+    const first = Math.min(...filteredExpenses.map(e => new Date(e.date).getTime()));
+    return Math.max(1, Math.ceil((Date.now() - first) / (1000 * 60 * 60 * 24)));
+  }, [filter, filteredExpenses]);
+  const dailyAverage = totalSpent / periodDays || 0;
 
   const highestExpense = useMemo(() => {
     if (filteredExpenses.length === 0) return null;
@@ -102,17 +112,17 @@ function Analytics({ expenses = [], allowance = 0 }) {
         {/* ALLOWANCE PROGRESS */}
         <div className="analytics-progress">
 
-          <h4>Allowance Usage</h4>
+          <h4>{roleInfo.budgetLabel} Usage</h4>
 
           <div className="progress-bar">
             <div
               className="progress-fill"
-              style={{ width: `${usagePercent}%` }}
+              style={{ width: `${Math.min(100, usagePercent)}%` }}
             ></div>
           </div>
 
           <p>
-            Allowance ₹{allowance} | Remaining ₹{remaining.toFixed(2)}
+            {roleInfo.budgetLabel} ₹{allowance} | Remaining ₹{remaining.toFixed(2)}
           </p>
 
         </div>

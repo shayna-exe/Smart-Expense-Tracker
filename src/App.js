@@ -1,66 +1,37 @@
-import React, { useState } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import React, { useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
 
 import Welcome from "./pages/Welcome_temp";
-import Dashboard from "./pages/Dashboard";
 import StudentDashboard from "./pages/StudentDashboard";
 import WorkerDashboard from "./pages/WorkerDashboard";
-import Subscriptions from "./pages/Subscriptions";
-import Analytics from "./pages/Analytics";
-<Route path="/analytics" element={<Analytics />} />
 
 function App() {
-
-  // 🔹 Global expenses state
-  const [expenses, setExpenses] = useState([]);
+  // Apply the saved theme on every page load, not only after opening Settings.
+  useEffect(() => {
+    if (localStorage.getItem("darkMode") === "true") {
+      document.body.classList.add("dark");
+    }
+  }, []);
 
   return (
     <Router>
       <Routes>
-
         {/* Welcome Page */}
         <Route path="/" element={<Welcome />} />
 
-        {/* Main Dashboard */}
-        <Route
-          path="/dashboard"
-          element={
-            <Dashboard
-              expenses={expenses}
-              setExpenses={setExpenses}
-            />
-          }
-        />
+        {/* Student and Professional dashboards */}
+        <Route path="/student" element={<StudentDashboard />} />
+        <Route path="/worker" element={<WorkerDashboard />} />
 
-        {/* Student Dashboard */}
-        <Route
-          path="/student"
-          element={
-            <StudentDashboard
-              expenses={expenses}
-              setExpenses={setExpenses}
-            />
-          }
-        />
-
-        {/* Worker Dashboard */}
-        <Route
-          path="/worker"
-          element={
-            <WorkerDashboard
-              expenses={expenses}
-              setExpenses={setExpenses}
-            />
-          }
-        />
-
-        {/* Subscriptions Page */}
-        <Route
-          path="/subscriptions"
-          element={<Subscriptions expenses={expenses} />}
-        />
-
+        {/* Older links go to the dashboards instead of a broken page */}
+        <Route path="/dashboard" element={<Navigate to="/student" replace />} />
+        <Route path="/subscriptions" element={<Navigate to="/student" replace />} />
+        <Route path="/analytics" element={<Navigate to="/student" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+
+      <ToastContainer position="bottom-right" autoClose={3000} />
     </Router>
   );
 }

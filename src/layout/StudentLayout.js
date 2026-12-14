@@ -1,21 +1,39 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./student.css";
 import Dashboard from "../pages/Dashboard";
 import Subscriptions from "../pages/Subscriptions";
 import AllExpenses from "../pages/AllExpenses";
 import Analytics from "../pages/Analytics";
 import Settings from "../pages/Settings";
+import { getRole, loadExpenses, saveExpenses, loadAllowance } from "../utils/storage";
 
-function StudentLayout({ subscriptions, setSubscriptions }) {
+function StudentLayout({ role = "student", subscriptions, setSubscriptions }) {
+  const roleInfo = getRole(role);
 
 const [activeTab, setActiveTab] = useState("dashboard");
-const [expenses, setExpenses] = useState([]);
+const [expenses, setExpenses] = useState(loadExpenses);
+const [allowance, setAllowance] = useState(loadAllowance);
+
+// Keep saved data in step with what is on screen.
+useEffect(() => {
+  saveExpenses(expenses);
+}, [expenses]);
+
+// Settings changes (clear data, new allowance) reach every tab, not only Dashboard.
+useEffect(() => {
+  const update = () => {
+    setExpenses(loadExpenses());
+    setAllowance(loadAllowance());
+  };
+  window.addEventListener("storageUpdate", update);
+  return () => window.removeEventListener("storageUpdate", update);
+}, []);
 
   return (
     <div className="layout">
 
       <div className="sidebar">
-        <h2>Student</h2>
+        <h2>{roleInfo.title}</h2>
 
         <ul>
           <li
@@ -57,6 +75,7 @@ const [expenses, setExpenses] = useState([]);
 
         {activeTab === "dashboard" && (
           <Dashboard
+  role={role}
   expenses={expenses}
   setExpenses={setExpenses}
   subscriptions={subscriptions}
@@ -75,11 +94,13 @@ const [expenses, setExpenses] = useState([]);
         )}
         {activeTab === "analytics" && (
   <Analytics
+    role={role}
     expenses={expenses}
+    allowance={allowance}
   />
 )}
 {activeTab === "settings" && (
-  <Settings />
+  <Settings role={role} />
 )}
 
       </div>

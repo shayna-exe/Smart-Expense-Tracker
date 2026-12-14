@@ -17,7 +17,7 @@ function AllExpenses({ expenses, setExpenses }) {
     if (search) {
       data = data.filter(e =>
         e.category.toLowerCase().includes(search.toLowerCase()) ||
-        e.mode.toLowerCase().includes(search.toLowerCase())
+        (e.mode || "").toLowerCase().includes(search.toLowerCase())
       );
     }
 
@@ -27,18 +27,20 @@ function AllExpenses({ expenses, setExpenses }) {
 
     if (sortType === "high") data.sort((a,b)=>b.amount-a.amount);
     else if (sortType === "low") data.sort((a,b)=>a.amount-b.amount);
-    else if (sortType === "oldest") data.sort((a,b)=>a.date-b.date);
-    else data.sort((a,b)=>b.date-a.date);
+    else if (sortType === "oldest") data.sort((a,b)=>new Date(a.date)-new Date(b.date));
+    else data.sort((a,b)=>new Date(b.date)-new Date(a.date));
 
     return data;
 
   }, [expenses, search, categoryFilter, sortType]);
 
   const deleteExpense = (id) => {
+    if (!window.confirm("Delete this expense?")) return;
     setExpenses(expenses.filter(e => e.id !== id));
   };
 
   const saveEdit = (id) => {
+    if (!(Number(editAmount) > 0)) return;
     setExpenses(expenses.map(e =>
       e.id === id ? { ...e, amount: Number(editAmount) } : e
     ));

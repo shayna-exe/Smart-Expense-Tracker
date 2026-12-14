@@ -16,6 +16,8 @@ function Subscriptions({ subscriptions  }) {
     "#ffcce6"
   ];
 
+  const monthlyTotal = subscriptions.reduce((sum, sub) => sum + sub.amount, 0);
+
   return (
     <div>
       <h2 style={{ marginBottom: "30px" }}>
@@ -80,6 +82,12 @@ function Subscriptions({ subscriptions  }) {
               </tbody>
 
             </table>
+
+            <p style={{ marginTop: "15px" }}>
+              Total per month: <b>₹ {monthlyTotal.toFixed(2)}</b>
+              <br />
+              Total per year: <b>₹ {(monthlyTotal * 12).toFixed(2)}</b>
+            </p>
           </div>
 
         </div>

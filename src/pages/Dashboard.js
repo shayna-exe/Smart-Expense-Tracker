@@ -1,11 +1,19 @@
 import React, { useState, useMemo, useEffect  } from "react";
+import { toast } from "react-toastify";
 import ExpenseCharts from "../components/ExpenseCharts";
+import { getRole, loadExpenses } from "../utils/storage";
 
-function Dashboard({ expenses, setExpenses, subscriptions, setSubscriptions }) {
+// Remembered across tab switches so the same warning is not repeated.
+let lastAlertLevel = 0;
+
+function Dashboard({ role = "student", expenses, setExpenses, subscriptions, setSubscriptions }) {
+  const roleInfo = getRole(role);
   const handleSetAllowance = () => {
   if (!inputAllowance) return;
+  localStorage.setItem("allowance", Number(inputAllowance));
   setAllowance(Number(inputAllowance));
   setInputAllowance("");
+  window.dispatchEvent(new Event("storageUpdate"));
 };
 
 const handleAddExpense = () => {
@@ -36,15 +44,7 @@ const handleAddSubscription = () => {
   const [showFilter, setShowFilter] = useState(false);
   const [amountSort, setAmountSort] = useState(null);
   const [dateSort, setDateSort] = useState("newest");
-const defaultCategories = useMemo(() => [
-  "Food",
-  "Shopping",
-  "Transport",
-  "Subscriptions",
-  "Entertainment",
-  "Academics",
-  "Essentials",
-], []);
+const defaultCategories = useMemo(() => roleInfo.categories, [roleInfo]);
 const [categories, setCategories] = useState(() => {
   const stored = JSON.parse(localStorage.getItem("categories")) || [];
   return [...new Set([...defaultCategories, ...stored])];
@@ -52,7 +52,7 @@ const [categories, setCategories] = useState(() => {
 useEffect(() => {
   const update = () => {
     setAllowance(Number(localStorage.getItem("allowance")) || 0);
-    setExpenses(JSON.parse(localStorage.getItem("expenses")) || []);
+    setExpenses(loadExpenses());
 const stored = JSON.parse(localStorage.getItem("categories")) || [];
 setCategories([...new Set([...defaultCategories, ...stored])]);
   };
@@ -144,8 +144,8 @@ localStorage.setItem("expenses", JSON.stringify(updated));
     } else {
       sorted.sort((a, b) =>
         dateSort === "newest"
-          ? b.date - a.date
-          : a.date - b.date
+          ? new Date(b.date) - new Date(a.date)
+          : new Date(a.date) - new Date(b.date)
       );
     }
 
@@ -156,6 +156,20 @@ localStorage.setItem("expenses", JSON.stringify(updated));
   const totalSpent = expenses.reduce((sum, exp) => sum + exp.amount, 0);
   const remaining = allowance - totalSpent;
 
+  // Warn once when spending reaches 80% of the budget, and again when it is passed.
+  const usage = allowance ? (totalSpent / allowance) * 100 : 0;
+  useEffect(() => {
+    const level = usage >= 100 ? 2 : usage >= 80 ? 1 : 0;
+    if (level > lastAlertLevel) {
+      if (level === 2) {
+        toast.error(`You have passed your monthly ${roleInfo.budgetLabel.toLowerCase()}`);
+      } else {
+        toast.warning(`You have used ${Math.floor(usage)}% of your monthly ${roleInfo.budgetLabel.toLowerCase()}`);
+      }
+    }
+    lastAlertLevel = level;
+  }, [usage, roleInfo]);
+
   return (
     <div>
     
@@ -164,7 +178,7 @@ localStorage.setItem("expenses", JSON.stringify(updated));
       <div className="allowance-box">
 <input
   type="number"
-  placeholder="Set Monthly Allowance"
+  placeholder={`Set Monthly ${roleInfo.budgetLabel}`}
   value={inputAllowance}
   onChange={(e) => setInputAllowance(e.target.value)}
   onKeyDown={(e) => {

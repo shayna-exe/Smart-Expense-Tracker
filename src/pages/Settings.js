@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { FaSun, FaMoon } from "react-icons/fa";
+import { getRole } from "../utils/storage";
 
 
-function Settings() {
+function Settings({ role = "student" }) {
+  const roleInfo = getRole(role);
+  const roleCategories = [...roleInfo.categories, "Other"];
 
   const [name, setName] = useState(localStorage.getItem("userName") || "");
   const [allowance, setAllowance] = useState(localStorage.getItem("allowance") || 0);
@@ -22,16 +25,7 @@ useEffect(() => {
 }, [darkMode]);
 
   const [categories, setCategories] = useState(
-    JSON.parse(localStorage.getItem("categories")) || [
-      "Food",
-      "Shopping",
-      "Transport",
-      "Subscriptions",
-      "Entertainment",
-      "Other",
-      "Academics",
-      "Essentials"
-    ]
+    JSON.parse(localStorage.getItem("categories")) || roleCategories
   );
 
   const [newCategory, setNewCategory] = useState("");
@@ -45,7 +39,7 @@ const saveProfile = () => {
   const saveAllowance = () => {
     localStorage.setItem("allowance", Number(allowance));
     window.dispatchEvent(new Event("storageUpdate"));
-    toast.success("Allowance updated");
+    toast.success(`${roleInfo.budgetLabel} updated`);
   };
 
   const addCategory = () => {
@@ -59,16 +53,7 @@ const saveProfile = () => {
     window.dispatchEvent(new Event("storageUpdate"));
     setNewCategory("");
   };
-const defaultCategories = [
-  "Food",
-  "Shopping",
-  "Transport",
-  "Subscriptions",
-  "Entertainment",
-  "Academics",
-  "Essentials",
-  "Other"
-];
+const defaultCategories = roleCategories;
 
 const deleteCategory = (catToDelete) => {
   // ❌ prevent deleting default categories
@@ -86,6 +71,7 @@ const deleteCategory = (catToDelete) => {
 
 
   const clearExpenses = () => {
+    if (!window.confirm("Delete all expenses? This cannot be undone.")) return;
     localStorage.removeItem("expenses");
     window.dispatchEvent(new Event("storageUpdate"));
     toast.success("All expenses cleared");
@@ -151,7 +137,7 @@ const deleteCategory = (catToDelete) => {
       </div>
 
       <div className="settings-section">
-        <h3>Monthly Allowance</h3>
+        <h3>Monthly {roleInfo.budgetLabel}</h3>
 
         <input
   type="number"
@@ -164,7 +150,7 @@ const deleteCategory = (catToDelete) => {
 
         <button 
         className="glass-btn"
-        onClick={saveAllowance}>Update Allowance</button>
+        onClick={saveAllowance}>Update {roleInfo.budgetLabel}</button>
       </div>
 
       <div className="settings-section">

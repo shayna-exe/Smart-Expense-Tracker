@@ -9,8 +9,8 @@ function Welcome() {
   const navigate = useNavigate();
 
   const handleContinue = () => {
-    if (!name) return;
-    localStorage.setItem("userName", name);
+    if (!name.trim()) return;
+    localStorage.setItem("userName", name.trim());
     navigate(role === "student" ? "/student" : "/worker");
   };
 
@@ -41,6 +41,9 @@ function Welcome() {
             placeholder="Enter your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleContinue();
+            }}
             className="name-input"
           />
 
