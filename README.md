@@ -10,7 +10,7 @@ The application provides a centralized dashboard for managing personal finances,
 https://web-project-ochre-mu.vercel.app
 
 **GitHub Repository**  
-https://github.com/shayna-exe/Web-project
+https://github.com/shayna-exe/Smart-Expense-Tracker
 
 ## Overview
 
@@ -19,6 +19,19 @@ Managing personal finances requires keeping track of daily expenses, recurring s
 The application uses interactive charts to present financial data in a visual format. Users can categorize expenses, review spending summaries, and monitor their budgets without relying on a separate spreadsheet.
 
 The project focuses on responsive web design, reusable React components, client-side state management, and interactive data visualization.
+
+![Professional dashboard](docs/screenshots/professional-dashboard.png)
+
+## Student and Professional dashboards
+
+The welcome page asks for a name and a role. Both roles use the same layout (Dashboard, All Expenses, Subscriptions, Analytics, Settings) and each has its own defaults:
+
+| | Student | Working Professional |
+|---|---|---|
+| Money you set | Monthly allowance | Monthly budget |
+| Starting categories | Food, Shopping, Transport, Subscriptions, Entertainment, Academics, Essentials | Food, Rent, Bills, Transport, Shopping, Entertainment, Subscriptions, Health, Travel, Investments, Essentials |
+
+You can add your own categories in Settings for either role.
 
 ## Features
 
@@ -30,10 +43,12 @@ The project focuses on responsive web design, reusable React components, client-
 
 ### Budget Management
 - Set and monitor spending budgets.
+- Get a warning when spending reaches 80% of the budget, and another when it is passed.
 - Compare expenses against budget limits.
 - Review spending summaries to understand financial activity.
 
 ### Subscription Tracking
+- See the total cost of all subscriptions per month and per year.
 - Keep track of recurring subscriptions.
 - Organize subscription-related expenses.
 - Monitor recurring costs as part of overall spending.
@@ -45,7 +60,8 @@ The project focuses on responsive web design, reusable React components, client-
 - Present financial information in a dashboard format.
 
 ### Data Management
-- Store supported application data in browser localStorage.
+- Expenses, subscriptions, allowance or budget, categories, name and theme are saved in browser localStorage, so they are still there after a reload.
+- Export expenses to CSV from Settings. Clearing all expenses asks for confirmation first.
 - Retain locally stored information across browser sessions.
 - Manage application state using React Hooks.
 
@@ -80,7 +96,8 @@ The project focuses on responsive web design, reusable React components, client-
 The project follows a React application structure.
 
 ```text
-Web-project/
+Smart-Expense-Tracker/
+├── .github/workflows/   (CI: tests and build)
 ├── public/
 │   └── Static assets and public files
 ├── src/
@@ -122,13 +139,13 @@ npm --version
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/shayna-exe/Web-project.git
+git clone https://github.com/shayna-exe/Smart-Expense-Tracker.git
 ```
 
 **2. Navigate to the project directory**
 
 ```bash
-cd Web-project
+cd Smart-Expense-Tracker
 ```
 
 **3. Install dependencies**
@@ -177,6 +194,19 @@ Since localStorage is associated with a particular browser and origin, data is n
 
 The project does not require a centralized database for its local storage functionality. Data synchronization between users or devices would require additional infrastructure.
 
+## Tests
+
+```bash
+npm test
+```
+
+The tests cover the code that saves and loads data (dates, subscriptions, allowance, role defaults). GitHub Actions runs the tests and the production build on every push.
+
+## Known limits
+
+- Students and professionals share one browser's saved data, so switching role in the same browser shows the same expenses.
+- Data stays in one browser. Nothing is synced across devices.
+
 ## Deployment
 
 The application is deployed using Vercel.
@@ -201,9 +231,8 @@ Potential improvements include
 
 - Cloud-based storage and cross-device synchronization.
 - User authentication and individual financial profiles.
-- Exporting expense reports to CSV or PDF.
+- Exporting reports to PDF.
 - Advanced monthly and yearly financial reports.
-- Notifications for approaching budget limits.
 - Improved recurring payment management.
 - Additional filters for dates, categories, and transaction types.
 
